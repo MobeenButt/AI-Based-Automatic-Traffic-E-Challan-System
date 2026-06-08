@@ -1,0 +1,150 @@
+{
+  "timestamp": "2026-06-09T00:13:06.866183",
+  "basic_metrics": {
+    "precision": {
+      "value": 0.0,
+      "interpretation": "Poor - High false positive rate, needs improvement",
+      "formula": "TP / (TP + FP)"
+    },
+    "recall": {
+      "value": 0.0,
+      "interpretation": "Poor - Misses many objects, needs improvement",
+      "formula": "TP / (TP + FN)"
+    },
+    "f1_score": {
+      "value": 0,
+      "interpretation": "Poor - Significant imbalance, needs tuning",
+      "formula": "2 * (Precision * Recall) / (Precision + Recall)"
+    },
+    "accuracy": {
+      "value": 0.0,
+      "interpretation": "Poor - Significant performance issues",
+      "formula": "TP / (TP + FP + FN)"
+    },
+    "mAP": {
+      "value": 0.0,
+      "interpretation": "Poor - Significant detection issues",
+      "formula": "Mean Average Precision"
+    }
+  },
+  "detection_quality": {
+    "true_positives": {
+      "count": 0,
+      "percentage": 0.0,
+      "interpretation": "Correctly detected objects"
+    },
+    "false_positives": {
+      "count": 842,
+      "percentage": 100.0,
+      "interpretation": "Objects detected but not in ground truth",
+      "severity": "Critical"
+    },
+    "false_negatives": {
+      "count": 678,
+      "percentage": 100.0,
+      "interpretation": "Ground truth objects not detected",
+      "severity": "Critical"
+    },
+    "detection_rate": 1.0,
+    "avg_confidence": 0.5706811920693254
+  },
+  "class_analysis": {
+    "class_1": {
+      "true_positives": 0,
+      "false_positives": 402,
+      "false_negatives": 268,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0,
+      "performance_level": "Needs Improvement"
+    },
+    "class_0": {
+      "true_positives": 0,
+      "false_positives": 440,
+      "false_negatives": 410,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0,
+      "performance_level": "Needs Improvement"
+    },
+    "best_performing_class": {
+      "class": 1,
+      "f1_score": 0
+    },
+    "worst_performing_class": {
+      "class": 1,
+      "f1_score": 0
+    }
+  },
+  "statistical_analysis": {
+    "false_positive_rate": 1.0,
+    "false_negative_rate": 1.0,
+    "true_positive_rate": 0.0,
+    "true_negative_rate": 0.0,
+    "error_analysis": {
+      "dominant_error": "False Negatives",
+      "fpr_interpretation": "Critical - Excessive false positives",
+      "fnr_interpretation": "Critical - Excessive missed detections"
+    }
+  },
+  "confidence_analysis": {
+    "status": "No confidence data available"
+  },
+  "recommendations": [
+    {
+      "priority": "High",
+      "issue": "Low Precision",
+      "description": "Model is making too many false positive detections",
+      "actions": [
+        "Increase confidence threshold to filter weak predictions",
+        "Review and clean training data for mislabeled positives",
+        "Augment negative examples in training data",
+        "Use NMS (Non-Maximum Suppression) post-processing"
+      ]
+    },
+    {
+      "priority": "High",
+      "issue": "Low Recall",
+      "description": "Model is missing many true objects",
+      "actions": [
+        "Lower confidence threshold to catch more objects",
+        "Increase training data, especially edge cases",
+        "Use data augmentation techniques",
+        "Fine-tune model with more epochs or different learning rate",
+        "Improve input image preprocessing"
+      ]
+    },
+    {
+      "priority": "Critical",
+      "issue": "Poor Overall Performance",
+      "description": "Model performance is below acceptable threshold",
+      "actions": [
+        "Conduct comprehensive data analysis",
+        "Verify dataset annotation quality",
+        "Try different model architectures",
+        "Increase training duration and data volume",
+        "Review hyperparameters (learning rate, batch size, etc.)"
+      ]
+    },
+    {
+      "priority": "High",
+      "issue": "Excessive False Positives",
+      "description": "False positives (842) exceed true positives (0) by large margin",
+      "actions": [
+        "Significantly increase confidence threshold",
+        "Reduce model sensitivity",
+        "Review false positive patterns"
+      ]
+    },
+    {
+      "priority": "High",
+      "issue": "Excessive False Negatives",
+      "description": "False negatives (678) exceed true positives (0) by large margin",
+      "actions": [
+        "Significantly lower confidence threshold",
+        "Improve model sensitivity",
+        "Review missed detection patterns"
+      ]
+    }
+  ]
+}

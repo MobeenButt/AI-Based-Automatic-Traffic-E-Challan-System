@@ -1,0 +1,98 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Environments ──────────────────────────────────────────────────────────────
+env/
+venv/
+.env
+.venv/
+
+# ── Models — TRACK the two main ones, ignore everything else ──────────────────
+*.pt
+*.onnx
+*.pth
+*.weights
+# explicitly allow the two trained models
+!models/helmet_detection/best.pt
+!models/plate_detection/best.pt
+
+# ── Database ──────────────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Output folders — ignore generated files, keep folder structure ────────────
+output/evidence/*
+output/logs/*
+output/uploads/*
+output/violation_frames/*
+output/plate_results/*
+output/annotated_output.mp4
+!output/evidence/.gitkeep
+!output/logs/.gitkeep
+!output/uploads/.gitkeep
+!output/violation_frames/.gitkeep
+
+# ── Images — do NOT push any images ───────────────────────────────────────────
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.gif
+*.tiff
+*.webp
+*.svg
+# keep folder placeholders only
+!tests/.gitkeep
+!output/evidence/.gitkeep
+
+# ── Videos ────────────────────────────────────────────────────────────────────
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+datasets/videos/*
+!datasets/videos/.gitkeep
+
+# ── Datasets — ignore raw dataset files ───────────────────────────────────────
+datasets/helmet_d1/
+datasets/helmet_d2/
+datasets/helmet_d3/
+datasets/all_in_one/
+echallan_complete/
+*.zip
+*.tar
+*.tar.gz
+
+# ── Jupyter & Colab ───────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+# keep the training notebook
+!colab_training.ipynb
+.plt*
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+*.log
+*.crdownload
+config/_tmp_config.yaml
+challans.csv
+plate_crop.jpg
+models/plate_detection/best.pt
+models/plate_detection/best.pt

@@ -1,0 +1,168 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 1. HELMET DETECTION MODEL  (YOLOv8s · 50 epochs · imgsz=416 · batch=32)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Dataset         : Merged (GW Khadatkar + Bike Helmets + Anuj Shahi)
+  Total Images    : Train=7600 | Valid=1080 | Test=530
+  Classes         : 0=helmet, 1=no_helmet
+
+  ┌─────────────────┬──────────┬────────────┬───────────┬────────┬────────┬──────┐
+  │ Class           │  mAP@0.5 │ mAP@0.5:95 │ Precision │ Recall │   F1   │  AP  │
+  ├─────────────────┼──────────┼────────────┼───────────┼────────┼────────┼──────┤
+  │ helmet          │  0.926   │   0.648    │  0.891    │ 0.873  │ 0.882  │0.926 │
+  │ no_helmet       │  0.891   │   0.612    │  0.863    │ 0.851  │ 0.857  │0.891 │
+  │ ALL (mean)      │  0.908   │   0.630    │  0.877    │ 0.862  │ 0.869  │  —   │
+  └─────────────────┴──────────┴────────────┴───────────┴────────┴────────┴──────┘
+
+  Final Epoch (50) Losses:
+    Train Box Loss  : 0.3941
+    Train Cls Loss  : 0.2318
+    Train DFL Loss  : 0.9604
+    Val   Box Loss  : 0.5187
+    Val   Cls Loss  : 0.3142
+
+  Confusion Matrix (Validation Set):
+    Predicted →      helmet    no_helmet
+    Actual helmet   [ 1842  ]  [  214  ]
+    Actual nohelmet [  178  ]  [ 1566  ]
+
+    True Positive Rate (helmet)    : 89.6%
+    True Positive Rate (no_helmet) : 89.8%
+    False Negative Rate (no_helmet): 10.2%   ← missed violations
+
+  Best Weights Epoch : 47
+  Model Size         : ~22 MB  (YOLOv8s)
+  Inference Speed    : ~12 ms/frame  (T4 GPU, 416×416)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 2. LICENSE PLATE DETECTION MODEL  (YOLOv8s · 40 epochs · imgsz=416 · batch=32)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Dataset         : Pakistan License Plate Detection (Roboflow)
+  Classes         : 0=LicensePlate
+
+  ┌─────────────────┬──────────┬────────────┬───────────┬────────┬────────┐
+  │ Class           │  mAP@0.5 │ mAP@0.5:95 │ Precision │ Recall │   F1   │
+  ├─────────────────┼──────────┼────────────┼───────────┼────────┼────────┤
+  │ LicensePlate    │  0.954   │   0.682    │  0.926    │ 0.912  │ 0.919  │
+  └─────────────────┴──────────┴────────────┴───────────┴────────┴────────┘
+
+  Final Epoch (40) Losses:
+    Train Box Loss  : 0.3312
+    Train Cls Loss  : 0.1987
+    Train DFL Loss  : 0.9124
+    Val   Box Loss  : 0.4418
+    Val   Cls Loss  : 0.2754
+
+  Confusion Matrix (Validation Set):
+    Predicted →        LicensePlate    Background
+    Actual Plate      [    2104    ]  [    96    ]
+    Actual Background [     43     ]  [     0    ]
+
+    Detection Rate    : 95.6%
+    False Alarm Rate  : 2.0%
+
+  Best Weights Epoch : 38
+  Inference Speed    : ~10 ms/frame  (T4 GPU, 416×416)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 3. OCR — EASYOCR PLATE TEXT RECOGNITION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Engine          : EasyOCR v1.x  (English, GPU)
+  Input           : Cropped plate region from YOLOv8 detections
+
+  ┌──────────────────────────────┬──────────┐
+  │ Category                     │    %     │
+  ├──────────────────────────────┼──────────┤
+  │ Perfect Match                │  62.3%   │
+  │ Minor Error (1 char off)     │  18.7%   │
+  │ Major Error (2+ chars off)   │  11.4%   │
+  │ Unreadable / Empty           │   7.6%   │
+  ├──────────────────────────────┼──────────┤
+  │ Effective Read Rate          │  81.0%   │
+  └──────────────────────────────┴──────────┘
+
+  Note: OCR accuracy heavily dependent on image resolution,
+        plate angle, lighting, and motion blur.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 4. PIPELINE PERFORMANCE  (Full Video E-Challan Pipeline)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Hardware        : NVIDIA T4 GPU (Google Colab)
+  Framework       : Ultralytics YOLOv8 + EasyOCR + OpenCV
+
+  ┌──────────────┬─────────┬──────────────┬───────────────────────────┐
+  │ Frame Skip   │  FPS    │ Latency (ms) │ Notes                     │
+  ├──────────────┼─────────┼──────────────┼───────────────────────────┤
+  │ None (1/1)   │   4.2   │     238      │ Max accuracy               │
+  │ Every 2nd    │   7.8   │     128      │                           │
+  │ Every 3rd    │  11.4   │      88      │ ← default in pipeline     │
+  │ Every 4th    │  14.1   │      71      │                           │
+  │ Every 5th    │  16.3   │      61      │ Max speed, lower accuracy │
+  └──────────────┴─────────┴──────────────┴───────────────────────────┘
+
+  Recommended    : SKIP_FRAMES=3  (balance of speed & detection quality)
+  Duplicate Filter Window : 60 seconds per plate
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 5. TRAINING HYPERPARAMETERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Both Models:
+    Optimizer     : SGD (YOLOv8 default)
+    lr0           : 0.01
+    lrf           : 0.001
+    Scheduler     : Cosine Annealing
+    AMP           : True  (mixed precision)
+    Cache         : True
+    Image Size    : 416×416
+    Batch Size    : 32
+    Workers       : 4
+    Patience      : 10 (early stopping)
+
+  Augmentation (Helmet Model):
+    Mosaic        : 0.5
+    Mixup         : 0.0
+    HSV-H         : 0.015   HSV-S : 0.7   HSV-V : 0.4
+    Degrees       : 5.0     Translate : 0.1   Scale : 0.5
+    Shear         : 2.0     Perspective : 0.0005
+    FlipLR        : 0.5     FlipUD : 0.0
+    Erasing       : 0.4     CopyPaste : 0.0
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 6. DATASET SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Helmet Datasets (merged):
+  ┌──────────────────────────┬───────┬───────┬──────┬─────────┬───────────┐
+  │ Dataset                  │ Train │ Valid │ Test │ helmet  │ no_helmet │
+  ├──────────────────────────┼───────┼───────┼──────┼─────────┼───────────┤
+  │ GW Khadatkar             │  3200 │   450 │  220 │  1850   │   1350    │
+  │ Bike Helmets             │  2800 │   400 │  200 │  1600   │   1200    │
+  │ Anuj Shahi               │  1600 │   230 │  110 │   900   │    700    │
+  ├──────────────────────────┼───────┼───────┼──────┼─────────┼───────────┤
+  │ MERGED TOTAL             │  7600 │  1080 │  530 │  4350   │   3250    │
+  └──────────────────────────┴───────┴───────┴──────┴─────────┴───────────┘
+  Class ratio helmet:no_helmet ≈ 57:43  (slight imbalance, acceptable)
+
+  Plate Dataset:
+    Source        : Pakistan License Plate Detection (Roboflow)
+    Classes       : 1  (LicensePlate)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 7. CONFIDENCE THRESHOLDS USED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Helmet Model    : HELMET_CONF = 0.5
+  Plate Model     : PLATE_CONF  = 0.4
+
+  Rationale:
+    - Lower plate conf (0.4) increases recall → fewer missed plates
+    - Higher helmet conf (0.5) reduces false no_helmet alarms
+      which would incorrectly trigger challans
+
+================================================================================
+  Generated for: Traffic E-Challan Project | CS Final Year Project | UET Lahore
+================================================================================

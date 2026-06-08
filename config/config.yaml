@@ -1,0 +1,25 @@
+paths:
+  helmet_model: models/helmet_detection/best.pt
+  plate_model: models/plate_detection/best.pt
+  video_input: datasets/videos/input.mp4
+  evidence_output: output/evidence
+  violation_frames: output/violation_frames
+  log_output: output/logs
+
+detection:
+  confidence_threshold: 0.5
+  iou_threshold: 0.5
+
+helmet:
+  confidence: 0.15
+  violation_threshold: 0.85
+
+plate:
+  confidence: 0.10
+
+tracking:
+  max_miss_frames: 30
+  iou_threshold: 0.3
+
+database:
+  path: output/challan.db

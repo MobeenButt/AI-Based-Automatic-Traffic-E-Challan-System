@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-Challan System — Officer Dashboard</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+
+    /* ── NAV ── */
+    header{background:linear-gradient(135deg,#1e293b,#0f172a);border-bottom:1px solid #334155;padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:58px}
+    header h1{font-size:1.35rem;font-weight:700;color:#f1f5f9}
+    header h1 span{color:#f59e0b}
+    .header-badge{background:#ef4444;color:#fff;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;margin-left:8px}
+    .nav-tabs{display:flex;gap:4px}
+    .nav-tab{padding:8px 20px;border-radius:8px 8px 0 0;font-size:.83rem;font-weight:600;cursor:pointer;color:#64748b;background:transparent;border:none;transition:all .2s;text-decoration:none}
+    .nav-tab:hover{color:#cbd5e1}
+    .nav-tab.active{background:#1e293b;color:#f1f5f9;border-top:2px solid #f59e0b}
+
+    /* ── STATS ── */
+    .stats{display:flex;gap:14px;padding:18px 32px;background:#1e293b;border-bottom:1px solid #334155}
+    .stat{flex:1;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:13px 16px;text-align:center}
+    .stat .num{font-size:1.9rem;font-weight:700;line-height:1}
+    .stat .lbl{font-size:.68rem;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+    .stat.total .num{color:#f1f5f9}
+    .stat.pending .num{color:#f59e0b}
+    .stat.approved .num{color:#22c55e}
+    .stat.rejected .num{color:#ef4444}
+
+    /* ── PAGE PANELS ── */
+    .panel{display:none;padding:28px 32px}
+    .panel.active{display:block}
+
+    /* ── FILTER TABS ── */
+    .filter-tabs{display:flex;gap:8px;margin-bottom:18px}
+    .ftab{padding:6px 16px;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #334155;background:transparent;color:#94a3b8;transition:all .2s;text-decoration:none}
+    .ftab:hover,.ftab.active{background:#334155;color:#f1f5f9}
+
+    /* ── TABLE ── */
+    .table-wrap{overflow-x:auto;border-radius:12px;border:1px solid #334155}
+    table{width:100%;border-collapse:collapse;background:#1e293b}
+    thead{background:#0f172a}
+    th{padding:12px 15px;text-align:left;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid #334155;white-space:nowrap}
+    td{padding:13px 15px;font-size:.84rem;border-bottom:1px solid #1e293b;vertical-align:middle}
+    tbody tr{background:#1e293b;transition:background .15s}
+    tbody tr:hover{background:#273449}
+    tbody tr:last-child td{border-bottom:none}
+
+    /* thumbnail */
+    .thumb-wrap{display:inline-block;cursor:pointer}
+    .thumb{width:88px;height:58px;object-fit:cover;border-radius:6px;border:1px solid #334155;display:block;background:#0f172a}
+    .thumb-wrap:hover .thumb{border-color:#f59e0b}
+    .no-img{width:88px;height:58px;background:#0f172a;border:1px dashed #334155;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.68rem;color:#475569}
+
+    /* plate */
+    .plate{background:#0f172a;border:1px solid #334155;border-radius:4px;padding:3px 9px;font-family:'Courier New',monospace;font-size:.8rem;font-weight:700;color:#fbbf24;letter-spacing:1px}
+    .plate.unread{color:#475569}
+
+    /* conf bar */
+    .cbar-wrap{display:flex;align-items:center;gap:7px}
+    .cbar-bg{width:55px;height:5px;background:#334155;border-radius:99px;overflow:hidden}
+    .cbar{height:100%;border-radius:99px}
+    .cbar-txt{font-size:.76rem;color:#94a3b8}
+
+    /* status */
+    .status{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+    .status::before{content:'●';font-size:.55rem}
+    .status.pending{background:#451a03;color:#fbbf24}
+    .status.approved{background:#052e16;color:#4ade80}
+    .status.rejected{background:#450a0a;color:#f87171}
+
+    /* buttons */
+    .actions{display:flex;gap:5px}
+    .btn{padding:5px 11px;border-radius:5px;font-size:.73rem;font-weight:600;cursor:pointer;border:none;text-decoration:none;display:inline-block;white-space:nowrap;transition:opacity .2s}
+    .btn:hover{opacity:.82}
+    .btn-approve{background:#16a34a;color:#fff}
+    .btn-reject{background:#dc2626;color:#fff}
+    .btn-delete{background:#334155;color:#94a3b8}
+    .btn-pdf{background:#7c3aed;color:#fff}
+
+    .empty{text-align:center;padding:60px 20px;color:#475569}
+    .empty h2{font-size:1.05rem;margin-bottom:6px;color:#64748b}
+
+    /* ── ANALYZE PANEL ── */
+    .analyze-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    @media(max-width:900px){.analyze-grid{grid-template-columns:1fr}}
+
+    .upload-card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:24px}
+    .upload-card h2{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .upload-card h2 .icon{font-size:1.2rem}
+
+    /* drop zone */
+    .dropzone{border:2px dashed #334155;border-radius:10px;padding:32px 20px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+    .dropzone:hover,.dropzone.drag{border-color:#f59e0b;background:rgba(245,158,11,.05)}
+    .dropzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .dropzone .dz-icon{font-size:2.5rem;margin-bottom:8px}
+    .dropzone .dz-title{font-size:.9rem;font-weight:600;color:#cbd5e1}
+    .dropzone .dz-sub{font-size:.75rem;color:#64748b;margin-top:4px}
+    .dropzone .dz-preview{display:none;margin-top:12px}
+    .dropzone .dz-preview img{max-height:140px;border-radius:7px;border:1px solid #334155}
+    .dropzone .dz-preview .fname{font-size:.75rem;color:#94a3b8;margin-top:5px}
+
+    /* options */
+    .opt-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+    .opt-row label{font-size:.8rem;color:#94a3b8;display:flex;align-items:center;gap:6px;cursor:pointer}
+    .opt-row input[type=checkbox]{accent-color:#f59e0b;width:15px;height:15px}
+    .opt-row select{background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:4px 8px;border-radius:5px;font-size:.78rem}
+
+    /* analyze button */
+    .btn-analyze{width:100%;margin-top:16px;padding:11px;border-radius:8px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+    .btn-analyze.img-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000}
+    .btn-analyze.vid-btn{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff}
+    .btn-analyze:hover{transform:translateY(-1px);opacity:.92}
+    .btn-analyze:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .btn-analyze .spinner{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    .btn-analyze.loading .spinner{display:block}
+    .btn-analyze.loading .btn-label{display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* result area */
+    .result-area{margin-top:18px;display:none}
+    .result-area.show{display:block}
+
+    /* image result */
+    .result-img-wrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid #334155;background:#0f172a}
+    .result-img-wrap img{width:100%;display:block;cursor:pointer}
+    .result-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:10px 14px}
+
+    /* violation badge */
+    .vbadge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:7px;font-size:.8rem;font-weight:700}
+    .vbadge.violation{background:rgba(239,68,68,.2);border:1px solid #ef4444;color:#fca5a5}
+    .vbadge.clean{background:rgba(34,197,94,.2);border:1px solid #22c55e;color:#86efac}
+
+    /* video progress */
+    .vprog{margin-top:14px;display:none}
+    .vprog.show{display:block}
+    .prog-bar-wrap{background:#0f172a;border-radius:99px;height:8px;overflow:hidden;margin:10px 0}
+    .prog-bar{height:100%;background:linear-gradient(90deg,#6366f1,#a855f7);border-radius:99px;transition:width .4s}
+    .prog-info{display:flex;justify-content:space-between;font-size:.75rem;color:#64748b}
+
+    /* violation feed */
+    .vfeed{margin-top:12px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+    .vfeed-item{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;animation:fadeIn .3s}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+    .vfeed-item .vf-thumb{width:56px;height:40px;object-fit:cover;border-radius:5px;cursor:pointer;flex-shrink:0}
+    .vfeed-item .vf-info{flex:1;min-width:0}
+    .vfeed-item .vf-plate{font-family:'Courier New',monospace;font-size:.82rem;font-weight:700;color:#fbbf24}
+    .vfeed-item .vf-sub{font-size:.72rem;color:#64748b;margin-top:2px}
+    .vfeed-item .vf-conf{font-size:.78rem;color:#f87171;font-weight:600;flex-shrink:0}
+
+    /* summary box */
+    .summary-box{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:12px 16px;margin-top:12px;font-size:.82rem;color:#94a3b8}
+    .summary-box strong{color:#f1f5f9}
+
+    /* model warning */
+    .model-warn{background:#451a03;border:1px solid #92400e;border-radius:8px;padding:12px 16px;font-size:.82rem;color:#fbbf24;margin-bottom:18px}
+
+    /* ── LIGHTBOX ── */
+    #lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;align-items:center;justify-content:center}
+    #lightbox.show{display:flex}
+    #lightbox img{max-width:90vw;max-height:88vh;border-radius:8px;border:2px solid #334155}
+    #lb-close{position:absolute;top:18px;right:26px;color:#fff;font-size:2rem;cursor:pointer;line-height:1}
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <h1>
+    <span>E-Challan</span> System
+    {% if stats.pending > 0 %}
+      <span class="header-badge">{{ stats.pending }} pending</span>
+    {% endif %}
+  </h1>
+  <nav class="nav-tabs">
+    <a href="#" class="nav-tab active" onclick="showPanel('dashboard',this); return false">📋 Dashboard</a>
+    <a href="#" class="nav-tab"        onclick="showPanel('analyze',this);   return false">🔍 Analyze</a>
+  </nav>
+</header>
+
+<!-- ═══ STATS ═══ -->
+<div class="stats">
+  <div class="stat total">  <div class="num" id="st-total">{{ stats.total }}</div>    <div class="lbl">Total</div>   </div>
+  <div class="stat pending"><div class="num" id="st-pending">{{ stats.pending }}</div> <div class="lbl">Pending</div> </div>
+  <div class="stat approved"><div class="num" id="st-approved">{{ stats.approved }}</div><div class="lbl">Approved</div></div>
+  <div class="stat rejected"><div class="num" id="st-rejected">{{ stats.rejected }}</div><div class="lbl">Rejected</div></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PANEL 1 — DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="panel active" id="panel-dashboard">
+
+  <div class="filter-tabs">
+    <a href="#" class="ftab active" onclick="filterRows('all',this);return false">All</a>
+    <a href="#" class="ftab"        onclick="filterRows('pending',this);return false">Pending</a>
+    <a href="#" class="ftab"        onclick="filterRows('approved',this);return false">Approved</a>
+    <a href="#" class="ftab"        onclick="filterRows('rejected',this);return false">Rejected</a>
+  </div>
+
+  {% if challans %}
+  <div class="table-wrap">
+    <table id="challan-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Track</th><th>Plate</th><th>Violation</th>
+          <th>Confidence</th><th>Timestamp</th><th>Evidence</th>
+          <th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in challans %}
+        {% set pct = (c.confidence * 100)|int %}
+        {% set bc  = '#22c55e' if pct>=85 else ('#f59e0b' if pct>=60 else '#ef4444') %}
+        <tr data-status="{{ c.status }}">
+          <td>{{ c.id }}</td>
+          <td>{{ c.track_id }}</td>
+          <td>
+            <span class="plate {% if c.plate in ['UNREADABLE','NOT FOUND',''] %}unread{% endif %}">
+              {{ c.plate or '—' }}
+            </span>
+          </td>
+          <td>{{ c.violation }}</td>
+          <td>
+            <div class="cbar-wrap">
+              <div class="cbar-bg"><div class="cbar" style="width:{{ pct }}%;background:{{ bc }}"></div></div>
+              <span class="cbar-txt">{{ pct }}%</span>
+            </div>
+          </td>
+          <td>{{ c.timestamp }}</td>
+          <td>
+            {% set fn = c.evidence_path.replace('\\','/').split('/')[-1] %}
+            {% if fn %}
+            <div class="thumb-wrap" onclick="openLightbox('{{ url_for('evidence_image',filename=fn) }}')">
+              <img class="thumb" src="{{ url_for('evidence_image',filename=fn) }}" alt="evidence"
+                   onerror="this.parentElement.innerHTML='<div class=\'no-img\'>No img</div>'">
+            </div>
+            {% else %}<div class="no-img">—</div>{% endif %}
+          </td>
+          <td><span class="status {{ c.status }}">{{ c.status }}</span></td>
+          <td>
+            <div class="actions">
+              {% if c.status == 'pending' %}
+              <a href="{{ url_for('approve',challan_id=c.id) }}" class="btn btn-approve">Approve</a>
+              <a href="{{ url_for('reject', challan_id=c.id) }}" class="btn btn-reject">Reject</a>
+              {% endif %}
+              <a href="{{ url_for('challan_pdf', challan_id=c.id) }}"
+                 class="btn btn-pdf" target="_blank" title="Download PDF Challan">
+                📄 PDF
+              </a>
+              <a href="{{ url_for('delete',challan_id=c.id) }}" class="btn btn-delete"
+                 onclick="return confirm('Delete?')">Del</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <h2>No challans yet</h2>
+    <p>Use the Analyze tab to upload an image or video.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PANEL 2 — ANALYZE
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-analyze">
+
+  {% if not models_ok %}
+  <div class="model-warn">
+    ⚠️ Model files not found. Make sure
+    <code>models/helmet_detection/best.pt</code> and
+    <code>models/plate_detection/best.pt</code> exist before analyzing.
+  </div>
+  {% endif %}
+
+  <div class="analyze-grid">
+
+    <!-- ── IMAGE CARD ── -->
+    <div class="upload-card">
+      <h2><span class="icon">🖼️</span> Analyze Image</h2>
+
+      <div class="dropzone" id="img-dropzone">
+        <input type="file" id="img-input" accept=".jpg,.jpeg,.png,.bmp,.webp"
+               onchange="previewFile(this,'img')">
+        <div class="dz-icon">📷</div>
+        <div class="dz-title">Drop image here or click to browse</div>
+        <div class="dz-sub">JPG · PNG · BMP · WEBP</div>
+        <div class="dz-preview" id="img-preview">
+          <img id="img-preview-img" src="" alt="preview">
+          <div class="fname" id="img-preview-name"></div>
+        </div>
+      </div>
+
+      <div class="opt-row">
+        <label><input type="checkbox" id="img-save" checked> Save to database</label>
+      </div>
+
+      <button class="btn-analyze img-btn" id="img-btn" onclick="analyzeImage()" {% if not models_ok %}disabled{% endif %}>
+        <div class="spinner"></div>
+        <span class="btn-label">🔍 Run Detection</span>
+      </button>
+
+      <div class="result-area" id="img-result">
+        <div class="result-img-wrap">
+          <img id="img-result-img" src="" alt="result" onclick="openLightbox(this.src)">
+          <div class="result-overlay">
+            <span id="img-vbadge"></span>
+          </div>
+        </div>
+        <div class="summary-box" id="img-summary"></div>
+      </div>
+    </div>
+
+    <!-- ── VIDEO CARD ── -->
+    <div class="upload-card">
+      <h2><span class="icon">🎬</span> Analyze Video</h2>
+
+      <div class="dropzone" id="vid-dropzone">
+        <input type="file" id="vid-input" accept=".mp4,.avi,.mov,.mkv,.webm"
+               onchange="previewFile(this,'vid')">
+        <div class="dz-icon">🎥</div>
+        <div class="dz-title">Drop video here or click to browse</div>
+        <div class="dz-sub">MP4 · AVI · MOV · MKV · WEBM (max 500 MB)</div>
+        <div class="dz-preview" id="vid-preview">
+          <div class="fname" id="vid-preview-name"></div>
+        </div>
+      </div>
+
+      <div class="opt-row">
+        <label><input type="checkbox" id="vid-save" checked> Save to database</label>
+        <label>Skip frames:
+          <select id="vid-skip">
+            <option value="2">Every 2nd</option>
+            <option value="3" selected>Every 3rd</option>
+            <option value="5">Every 5th</option>
+            <option value="10">Every 10th</option>
+          </select>
+        </label>
+      </div>
+
+      <button class="btn-analyze vid-btn" id="vid-btn" onclick="analyzeVideo()" {% if not models_ok %}disabled{% endif %}>
+        <div class="spinner"></div>
+        <span class="btn-label">▶ Start Processing</span>
+      </button>
+
+      <!-- progress -->
+      <div class="vprog" id="vid-prog">
+        <div class="prog-info">
+          <span id="vp-status">Uploading…</span>
+          <span id="vp-pct">0%</span>
+        </div>
+        <div class="prog-bar-wrap"><div class="prog-bar" id="vpbar" style="width:0%"></div></div>
+        <div class="prog-info">
+          <span id="vp-frames">Frame 0</span>
+          <span id="vp-viol">0 violations</span>
+        </div>
+      </div>
+
+      <!-- live feed -->
+      <div class="vfeed" id="vid-feed"></div>
+
+      <!-- summary -->
+      <div class="summary-box" id="vid-summary" style="display:none"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ LIGHTBOX ═══ -->
+<div id="lightbox" onclick="closeLightbox()">
+  <span id="lb-close" onclick="closeLightbox()">✕</span>
+  <img id="lb-img" src="" alt="evidence">
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   TAB / FILTER NAVIGATION
+════════════════════════════════════════ */
+function showPanel(name, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+function filterRows(status, el) {
+  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#challan-table tbody tr').forEach(row => {
+    row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+  });
+}
+
+/* ════════════════════════════════════════
+   DRAG & DROP
+════════════════════════════════════════ */
+['img-dropzone','vid-dropzone'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('dragover',  e => { e.preventDefault(); el.classList.add('drag'); });
+  el.addEventListener('dragleave', ()  => el.classList.remove('drag'));
+  el.addEventListener('drop', e => {
+    e.preventDefault(); el.classList.remove('drag');
+    const inp = el.querySelector('input[type=file]');
+    if (e.dataTransfer.files.length) {
+      inp.files = e.dataTransfer.files;
+      inp.dispatchEvent(new Event('change'));
+    }
+  });
+});
+
+function previewFile(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  if (type === 'img') {
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('img-preview-img').src = e.target.result;
+      document.getElementById('img-preview-name').textContent = file.name;
+      document.getElementById('img-preview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    document.getElementById('img-result').classList.remove('show');
+  } else {
+    document.getElementById('vid-preview-name').textContent =
+      `${file.name}  (${(file.size/1024/1024).toFixed(1)} MB)`;
+    document.getElementById('vid-preview').style.display = 'block';
+    document.getElementById('vid-feed').innerHTML = '';
+    document.getElementById('vid-summary').style.display = 'none';
+    document.getElementById('vid-prog').classList.remove('show');
+  }
+}
+
+/* ════════════════════════════════════════
+   IMAGE ANALYSIS
+════════════════════════════════════════ */
+async function analyzeImage() {
+  const inp  = document.getElementById('img-input');
+  const btn  = document.getElementById('img-btn');
+  const file = inp.files[0];
+  if (!file) { alert('Please select an image first.'); return; }
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('save_to_db', document.getElementById('img-save').checked);
+
+  try {
+    const resp = await fetch('/analyze/image', { method: 'POST', body: fd });
+    const data = await resp.json();
+
+    if (data.error) { alert('Error: ' + data.error); return; }
+
+    // show result image
+    document.getElementById('img-result-img').src = data.result_img;
+    document.getElementById('img-result').classList.add('show');
+
+    // badge
+    const badge = document.getElementById('img-vbadge');
+    if (data.is_violation) {
+      badge.innerHTML =
+        `<span class="vbadge violation">🚨 VIOLATION &nbsp;|&nbsp; No Helmet ${data.helmet_conf.toFixed(0)}% &nbsp;|&nbsp; Plate: ${data.plate_text} (${data.plate_conf.toFixed(0)}%)</span>`;
+    } else {
+      const pInfo = data.plate_text !== 'UNREADABLE'
+        ? ` &nbsp;|&nbsp; Plate: ${data.plate_text} (${data.plate_conf.toFixed(0)}%)`
+        : '';
+      badge.innerHTML =
+        `<span class="vbadge clean">✅ ${data.helmet_status}${pInfo}</span>`;
+    }
+
+    // summary box
+    let html = `<table style="width:100%;font-size:.82rem;border-collapse:collapse">`;
+    html += row('Helmet Status', data.helmet_status,
+                data.is_violation ? '#f87171' : '#4ade80');
+    html += row('Helmet Conf',   data.helmet_conf.toFixed(1) + '%', '#94a3b8');
+    html += row('Plate Number',  data.plate_text,
+                data.plate_text === 'UNREADABLE' ? '#64748b' : '#fbbf24');
+    html += row('Plate Conf',    data.plate_conf.toFixed(1) + '%',  '#94a3b8');
+    if (data.is_violation)
+      html += row('Challan ID',  data.challan_id ? '#' + data.challan_id : 'Not saved', '#f59e0b');
+    html += `</table>`;
+    document.getElementById('img-summary').innerHTML = html;
+
+    refreshStats();
+  } catch(e) {
+    alert('Request failed: ' + e.message);
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function row(label, value, color) {
+  return `<tr>
+    <td style="color:#64748b;padding:4px 8px;white-space:nowrap">${label}</td>
+    <td style="color:${color};padding:4px 8px;font-weight:600">${value}</td>
+  </tr>`;
+}
+
+/* ════════════════════════════════════════
+   VIDEO ANALYSIS  (SSE streaming)
+════════════════════════════════════════ */
+function analyzeVideo() {
+  const inp  = document.getElementById('vid-input');
+  const btn  = document.getElementById('vid-btn');
+  const file = inp.files[0];
+  if (!file) { alert('Please select a video first.'); return; }
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  const feed    = document.getElementById('vid-feed');
+  const prog    = document.getElementById('vid-prog');
+  const summary = document.getElementById('vid-summary');
+  feed.innerHTML = '';
+  summary.style.display = 'none';
+  prog.classList.add('show');
+  setVidProgress(0, 'Uploading video…', 0, 0);
+
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('save_to_db', document.getElementById('vid-save').checked);
+  fd.append('skip_frames', document.getElementById('vid-skip').value);
+
+  // Upload first, then open SSE stream from server response
+  fetch('/analyze/video', { method: 'POST', body: fd })
+    .then(response => {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      function pump() {
+        return reader.read().then(({ done, value }) => {
+          if (done) return;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split('\n\n');
+          buffer = parts.pop();
+          parts.forEach(part => {
+            const line = part.trim();
+            if (!line.startsWith('data:')) return;
+            try {
+              const msg = JSON.parse(line.slice(5).trim());
+              handleVideoEvent(msg, feed, prog, summary, btn);
+            } catch(e) {}
+          });
+          return pump();
+        });
+      }
+      return pump();
+    })
+    .catch(e => {
+      alert('Video processing failed: ' + e.message);
+      btn.classList.remove('loading'); btn.disabled = false;
+    });
+}
+
+function setVidProgress(pct, status, frame, violations) {
+  document.getElementById('vpbar').style.width = pct + '%';
+  document.getElementById('vp-pct').textContent = pct + '%';
+  document.getElementById('vp-status').textContent = status;
+  document.getElementById('vp-frames').textContent = 'Frame ' + frame;
+  document.getElementById('vp-viol').textContent = violations + ' violations';
+}
+
+function handleVideoEvent(msg, feed, prog, summary, btn) {
+  if (msg.type === 'status') {
+    setVidProgress(0, msg.message, 0, 0);
+
+  } else if (msg.type === 'info') {
+    setVidProgress(1, `Processing… (${msg.total_frames} frames @ ${msg.fps}fps)`, 0, 0);
+
+  } else if (msg.type === 'progress') {
+    setVidProgress(msg.pct, `Processing…`, msg.frame, msg.violations);
+
+  } else if (msg.type === 'violation') {
+    setVidProgress(null, `Processing…`, msg.frame, feed.children.length + 1);
+    const item = document.createElement('div');
+    item.className = 'vfeed-item';
+    item.innerHTML = `
+      <img class="vf-thumb"
+           src="/evidence/${msg.evidence}"
+           alt="violation"
+           onclick="openLightbox('/evidence/${msg.evidence}')"
+           onerror="this.style.display='none'">
+      <div class="vf-info">
+        <div class="vf-plate">${msg.plate}</div>
+        <div class="vf-sub">${msg.timestamp} · Frame ${msg.frame}
+          ${msg.challan_id ? '· Challan #' + msg.challan_id : ''}
+        </div>
+      </div>
+      <div class="vf-conf">${msg.conf.toFixed(1)}%</div>
+    `;
+    feed.prepend(item);
+    refreshStats();
+
+  } else if (msg.type === 'error') {
+    summary.innerHTML = `<strong style="color:#f87171">Error:</strong> ${msg.message}`;
+    summary.style.display = 'block';
+    setVidProgress(0, 'Failed', 0, 0);
+    btn.classList.remove('loading'); btn.disabled = false;
+
+  } else if (msg.type === 'done') {
+    setVidProgress(100, 'Done ✅', '', msg.violations);
+    summary.innerHTML =
+      `<strong>Processing complete.</strong> ${msg.violations} violation(s) found and saved.`;
+    summary.style.display = 'block';
+    btn.classList.remove('loading'); btn.disabled = false;
+    refreshStats();
+  }
+}
+
+/* ════════════════════════════════════════
+   STATS REFRESH  (no page reload)
+════════════════════════════════════════ */
+async function refreshStats() {
+  try {
+    const data = await fetch('/api/stats').then(r => r.json());
+    document.getElementById('st-total').textContent   = data.total   || 0;
+    document.getElementById('st-pending').textContent  = data.pending || 0;
+    document.getElementById('st-approved').textContent = data.approved|| 0;
+    document.getElementById('st-rejected').textContent = data.rejected|| 0;
+  } catch(e) {}
+}
+
+/* ════════════════════════════════════════
+   LIGHTBOX
+════════════════════════════════════════ */
+function openLightbox(src) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeLightbox(); });
+
+/* ── setVidProgress null guard ── */
+const _svp = setVidProgress;
+setVidProgress = (pct, status, frame, violations) => {
+  if (pct !== null) _svp(pct, status, frame, violations);
+  else {
+    document.getElementById('vp-frames').textContent = 'Frame ' + frame;
+    document.getElementById('vp-viol').textContent   = violations + ' violations';
+  }
+};
+</script>
+
+</body>
+</html>

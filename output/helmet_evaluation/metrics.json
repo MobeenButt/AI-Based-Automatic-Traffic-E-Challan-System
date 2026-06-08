@@ -1,0 +1,38 @@
+{
+  "model_path": "echallan_complete/models/helmet_best.pt",
+  "confidence_threshold": 0.15,
+  "metrics": {
+    "total_predictions": 842,
+    "total_ground_truth": 678,
+    "avg_confidence": 0.5706811920693254,
+    "detection_rate": 1.0,
+    "true_positives": 0,
+    "false_positives": 842,
+    "false_negatives": 678,
+    "class_metrics": {
+      "1": {
+        "tp": 0,
+        "fp": 402,
+        "fn": 268,
+        "predictions": 402,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0
+      },
+      "0": {
+        "tp": 0,
+        "fp": 440,
+        "fn": 410,
+        "predictions": 440,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0
+      }
+    },
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1_score": 0,
+    "accuracy": 0.0,
+    "mAP": 0.0
+  }
+}

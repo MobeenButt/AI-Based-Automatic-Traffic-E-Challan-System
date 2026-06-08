@@ -1,0 +1,17 @@
+Helmet Detection (merged into one):
+
+gw-khadatkar-and-sv-wasule / helmet-and-no-helmet-rider-detection — traffic-specific, helmet + plate in same frame
+bike-helmets / bike-helmet-detection-2vdjo — larger volume (~1371 images)
+anuj-shahi-sweu2 / helmet-np0vn — recent 2025 dataset, high mAP 82.6%
+
+License Plate Detection:
+4. license-plate-yf8bv / pakistan-license-plate-detection — Pakistan-specific plates
+
+SplitImagesTrain4,638Valid441Total5,079
+
+
+Dataset: license-plate-yf8bv / pakistan-license-plate-detection — Version 2
+Size estimate from zip:
+
+Zip file: ~621,513 KB ≈ 607 MB
+Total files extracted: 24,656 files
